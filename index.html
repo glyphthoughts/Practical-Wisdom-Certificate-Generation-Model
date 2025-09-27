@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practical Wisdom: The Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'VT323', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Fixed stars container covering full viewport */
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        /* Animated starry background */
+        .pixel {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            opacity: 0.6;
+            border-radius: 50%;
+            animation: twinkle 3s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            from {
+                opacity: 0.2;
+                transform: scale(1);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1.5);
+            }
+        }
+
+        .container {
+            text-align: center;
+            max-width: 1000px;
+            width: 100%;
+            z-index: 10;
+            position: relative;
+        }
+
+        /* Fade in animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .fade-in:nth-child(1) {
+            animation-delay: 0.2s;
+        }
+
+        .fade-in:nth-child(2) {
+            animation-delay: 0.4s;
+        }
+
+        .fade-in:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        .fade-in:nth-child(4) {
+            animation-delay: 0.8s;
+        }
+
+        .fade-in:nth-child(5) {
+            animation-delay: 1.0s;
+        }
+
+        .fade-in:nth-child(6) {
+            animation-delay: 1.2s;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Smooth fade in for certificate - starts invisible */
+        .certificate-fade-in {
+            opacity: 0;
+            transform: translateY(50px) scale(0.8);
+            animation: certificateFadeIn 1.5s ease forwards;
+        }
+
+        @keyframes certificateFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(50px) scale(0.8);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Smooth fade in for success message - starts invisible */
+        .success-fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: successFadeIn 0.8s ease forwards;
+        }
+
+        @keyframes successFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 39px;
+            margin-bottom: 10px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .subheading {
+            font-size: 21px;
+            color: #888;
+            margin-bottom: 40px;
+        }
+
+        #controls {
+            margin-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        label {
+            font-size: 21px;
+            color: #ccc;
+        }
+
+        input[type="text"] {
+            font-family: 'VT323', monospace;
+            font-size: 21px;
+            padding: 12px 20px;
+            background: #222;
+            color: #fff;
+            border: 2px solid #555;
+            border-radius: 4px;
+            width: 300px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #777;
+            background: #333;
+            transform: scale(1.02);
+        }
+
+        /* Uniform button styling */
+        button {
+            font-family: 'VT323', monospace;
+            font-size: 21px;
+            padding: 12px 30px;
+            background: #444;
+            color: #fff;
+            border: 2px solid #666;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 200px;
+            height: 48px;
+        }
+
+        button:hover {
+            background: #555;
+            border-color: #888;
+            transform: scale(1.05);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #certificateCanvas {
+            max-width: 100%;
+            height: auto;
+            margin: 30px 0;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            display: none;
+        }
+
+        #downloadBtn {
+            display: none;
+            font-size: 21px;
+            padding: 12px 30px;
+            background: #444;
+            border: 2px solid #666;
+            min-width: 200px;
+            height: 48px;
+            margin-top: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease;
+        }
+
+        #downloadBtn.show {
+            display: inline-block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #downloadBtn:hover {
+            background: #555;
+            border-color: #888;
+            transform: scale(1.05);
+        }
+
+        .date-display {
+            font-size: 17px;
+            color: #888;
+            margin-top: 15px;
+        }
+
+        .error {
+            color: #ff4444;
+            font-size: 19px;
+            margin-top: 15px;
+        }
+
+        .success {
+            color: #44ff44;
+            font-size: 19px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            input[type="text"] {
+                width: 250px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            button {
+                min-width: 180px;
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Fixed stars container -->
+    <div class="stars-container" id="starsContainer"></div>
+
+    <div class="container">
+        <h1 class="fade-in">Practical Wisdom: The Quiz</h1>
+        <p class="subheading fade-in">Claim Your Certificate</p>
+
+        <div id="controls" class="fade-in">
+            <div class="input-group">
+                <label for="nameInput">Enter Your Name:</label>
+                <input type="text" id="nameInput" placeholder="Your full name" maxlength="50" />
+            </div>
+
+            <button id="generateBtn">Generate Certificate</button>
+
+            <div class="date-display" id="dateDisplay"></div>
+            <div class="error" id="errorMsg"></div>
+            <div class="success" id="successMsg"></div>
+        </div>
+
+        <canvas id="certificateCanvas"></canvas>
+        <button id="downloadBtn">Download Certificate</button>
+    </div>
+
+    <script>
+        // Certificate template filename
+        const TEMPLATE_FILENAME = 'GT-Certificate.png';
+
+        // Get DOM elements
+        const nameInput = document.getElementById('nameInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const canvas = document.getElementById('certificateCanvas');
+        const dateDisplay = document.getElementById('dateDisplay');
+        const errorMsg = document.getElementById('errorMsg');
+        const successMsg = document.getElementById('successMsg');
+        const starsContainer = document.getElementById('starsContainer');
+        const ctx = canvas.getContext('2d');
+
+        // Create animated starry background that covers full viewport
+        function createStars() {
+            // Clear existing stars
+            starsContainer.innerHTML = '';
+
+            // Create more stars to cover full viewport
+            for (let i = 0; i < 150; i++) {
+                const pixel = document.createElement('div');
+                pixel.className = 'pixel';
+                pixel.style.left = Math.random() * 100 + '%';
+                pixel.style.top = Math.random() * 100 + '%';
+                pixel.style.animationDelay = Math.random() * 3 + 's';
+                pixel.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                starsContainer.appendChild(pixel);
+            }
+        }
+
+        // Display current date on page load
+        window.addEventListener('load', () => {
+            // Create stars after everything is loaded
+            createStars();
+
+            const today = new Date();
+            const formattedDate = formatDate(today);
+            dateDisplay.textContent = `Certificate will be dated: ${formattedDate}`;
+        });
+
+        // Recreate stars on window resize to maintain coverage
+        window.addEventListener('resize', createStars);
+
+        // Add event listeners
+        generateBtn.addEventListener('click', generateCertificate);
+        nameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                generateCertificate();
+            }
+        });
+
+        // Format date as DD/MM/YYYY
+        function formatDate(date) {
+            const dd = String(date.getDate()).padStart(2, '0');
+            const mm = String(date.getMonth() + 1).padStart(2, '0');
+            const yyyy = date.getFullYear();
+            return `${dd}/${mm}/${yyyy}`;
+        }
+
+        // Clear any messages
+        function clearMessages() {
+            errorMsg.textContent = '';
+            successMsg.textContent = '';
+            successMsg.classList.remove('success-fade-in');
+        }
+
+        // Show error message
+        function showError(message) {
+            clearMessages();
+            errorMsg.textContent = message;
+        }
+
+        // Show success message with fade in
+        function showSuccess(message) {
+            clearMessages();
+            successMsg.textContent = message;
+            successMsg.classList.add('success-fade-in');
+        }
+
+        // Smooth scroll to element
+        function scrollToElement(element) {
+            element.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+
+        // Generate certificate function
+        function generateCertificate() {
+            clearMessages();
+
+            const name = nameInput.value.trim();
+
+            // Validate input
+            if (!name) {
+                showError('Please enter your name to generate the certificate.');
+                nameInput.focus();
+                return;
+            }
+
+            if (name.length < 2) {
+                showError('Please enter a valid name (at least 2 characters).');
+                nameInput.focus();
+                return;
+            }
+
+            // Disable button during generation
+            generateBtn.disabled = true;
+            generateBtn.textContent = 'Generating...';
+            downloadBtn.classList.remove('show');
+
+            // Hide canvas and remove previous animations
+            canvas.style.display = 'none';
+            canvas.classList.remove('certificate-fade-in');
+
+            // Get current date
+            const today = new Date();
+            const formattedDate = formatDate(today);
+
+            // Create image object
+            const img = new Image();
+
+            img.onload = function () {
+                try {
+                    // Set canvas dimensions to match image
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+
+                    // Draw the certificate template
+                    ctx.drawImage(img, 0, 0);
+
+                    // Configure text style for name
+                    ctx.font = '535px VT323';
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+
+                    // Add name
+                    const nameX = canvas.width / 2;
+                    const nameY = canvas.height * 0.365;
+                    ctx.fillText(name, nameX, nameY);
+
+                    // Configure text style for date
+                    ctx.font = '134px VT323';
+                    ctx.textAlign = 'center';
+
+                    // Add date
+                    const dateX = canvas.width * 0.925;
+                    const dateY = canvas.height * 0.9025;
+                    ctx.fillText(formattedDate, dateX, dateY);
+
+                    // PERFECT SEQUENCE:
+                    // 1. Show success message with fade-in (0.8s duration)
+                    showSuccess('Certificate generated successfully! Click download to save.');
+
+                    // 2. After success message finishes, show certificate (wait 0.8s)
+                    setTimeout(() => {
+                        canvas.style.display = 'block';
+                        canvas.classList.add('certificate-fade-in');
+
+                        // 3. After certificate animation starts, show download button (wait 0.5s more)
+                        setTimeout(() => {
+                            downloadBtn.classList.add('show');
+
+                            // 4. Auto scroll after download button appears (wait 0.3s more)
+                            setTimeout(() => {
+                                scrollToElement(downloadBtn);
+                            }, 300);
+                        }, 500);
+                    }, 800);
+
+                    // Re-enable generate button
+                    generateBtn.disabled = false;
+                    generateBtn.textContent = 'Generate Certificate';
+
+                } catch (error) {
+                    showError('Error generating certificate. Please try again.');
+                    console.error('Canvas error:', error);
+                    generateBtn.disabled = false;
+                    generateBtn.textContent = 'Generate Certificate';
+                }
+            };
+
+            img.onerror = function () {
+                showError('Could not load certificate template. Make sure GT-Certificate.png is in the same folder.');
+                generateBtn.disabled = false;
+                generateBtn.textContent = 'Generate Certificate';
+            };
+
+            // Load the certificate template
+            img.src = TEMPLATE_FILENAME;
+        }
+
+        // Download certificate function
+        downloadBtn.addEventListener('click', function () {
+            try {
+                if (!canvas.width || !canvas.height) {
+                    showError('Please generate a certificate first.');
+                    return;
+                }
+
+                const name = nameInput.value.trim().replace(/[^a-zA-Z0-9\s]/g, '');
+                const filename = `${name.replace(/\s+/g, '_')}_certificate_gtpwq.png`;
+
+                // Method 1: Try canvas.toBlob (most reliable)
+                if (canvas.toBlob) {
+                    canvas.toBlob(function (blob) {
+                        if (blob) {
+                            const url = URL.createObjectURL(blob);
+                            const link = document.createElement('a');
+                            link.href = url;
+                            link.download = filename;
+                            link.style.display = 'none';
+
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+
+                            setTimeout(() => URL.revokeObjectURL(url), 100);
+                            showSuccess('Certificate downloaded successfully!');
+                            return;
+                        }
+                        tryDataURLDownload();
+                    }, 'image/png', 1.0);
+                } else {
+                    tryDataURLDownload();
+                }
+
+                // Fallback method
+                function tryDataURLDownload() {
+                    try {
+                        const dataURL = canvas.toDataURL('image/png');
+                        const link = document.createElement('a');
+                        link.href = dataURL;
+                        link.download = filename;
+                        link.style.display = 'none';
+
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+
+                        showSuccess('Certificate downloaded successfully!');
+                    } catch (error) {
+                        showError('Download failed. Please try refreshing the page.');
+                        console.error('Download error:', error);
+                    }
+                }
+
+            } catch (error) {
+                showError('Download error. Please try again.');
+                console.error('Download error:', error);
+            }
+        });
+    </script>
+</body>
+
+</html>
